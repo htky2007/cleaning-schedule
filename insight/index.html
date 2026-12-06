@@ -523,6 +523,7 @@ summary::-webkit-details-marker{display:none}
   <section class="card">
     <h2>日別の記録</h2>
     <div class="log" id="log"></div>
+    <button type="button" class="linkbtn" id="moreLog" hidden></button>
     <p class="note">右の太字が、その日の終わりに到達したページ。</p>
     <div class="legend" id="legend"></div>
   </section>
@@ -530,6 +531,7 @@ summary::-webkit-details-marker{display:none}
   <section class="card">
     <h2>直近の記録</h2>
     <div class="recent" id="recent"></div>
+    <button type="button" class="linkbtn" id="moreRecent" hidden></button>
     <p class="note">1日の区切りは朝4時。深夜0〜4時の記録は前日の実績として集計します。</p>
   </section>
 
@@ -1249,7 +1251,8 @@ summary::-webkit-details-marker{display:none}
         run += SLOTS.reduce(function(a,s){ return a + c.byDay[k][s.key]; }, 0);
         reach[k] = run;
       });
-      var desc = dayKeys.slice().reverse().slice(0, 21);
+      var allDays = dayKeys.slice().reverse();
+      var desc = showAllLog ? allDays : allDays.slice(0, LOG_CAP);
       var dayMax = 1;
       desc.forEach(function(k){
         var sum = SLOTS.reduce(function(a,s){ return a + c.byDay[k][s.key]; }, 0);
@@ -1280,6 +1283,7 @@ summary::-webkit-details-marker{display:none}
         log.appendChild(row);
       });
     }
+    setMore($("moreLog"), dayKeys.length, LOG_CAP, showAllLog, "日");
 
     // recent entries
     var rec = $("recent");
@@ -1293,7 +1297,8 @@ summary::-webkit-details-marker{display:none}
       var prevs = {};
       var walk = Number(plan.startPage) || 0;
       events.forEach(function(e){ prevs[e.id] = walk; walk = Number(e.page); });
-      events.slice().reverse().slice(0, 12).forEach(function(e){
+      var allRec = events.slice().reverse();
+      (showAllRecent ? allRec : allRec.slice(0, RECENT_CAP)).forEach(function(e){
         var s = SLOTMAP[e.slot] || {name:"その他", css:"--muted"};
         var d = Number(e.page) - prevs[e.id];
         var row = document.createElement("div");
@@ -1317,7 +1322,25 @@ summary::-webkit-details-marker{display:none}
         rec.appendChild(row);
       });
     }
+    setMore($("moreRecent"), events.length, RECENT_CAP, showAllRecent, "件");
   }
+
+  // Both lists show a window by default; these open them to everything.
+  var LOG_CAP = 21, RECENT_CAP = 12;
+  var showAllLog = false, showAllRecent = false;
+  function setMore(btn, total, cap, open, unit){
+    if (total <= cap) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.textContent = open
+      ? "直近" + cap + unit + "だけ表示"
+      : "すべて表示（全" + total + unit + "）";
+  }
+  $("moreLog").addEventListener("click", function(){
+    showAllLog = !showAllLog; render();
+  });
+  $("moreRecent").addEventListener("click", function(){
+    showAllRecent = !showAllRecent; render();
+  });
 
   // ---- settings ----
   function syncSettingInputs(){
