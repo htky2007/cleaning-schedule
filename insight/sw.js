@@ -1,6 +1,6 @@
 // Offline shell for the reading tracker.
 // Bump CACHE when index.html changes, so phones pick the new version up.
-const CACHE = "insight-tracker-v5";
+const CACHE = "insight-tracker-v6";
 const ASSETS = [
   "./",
   "./index.html",
